@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Previsão do Tempo</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: linear-gradient(to right, #74ebd5, #acb6e5);
+      color: #333;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 10px;
+      border-radius: 8px;
+      border: none;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      display: inline-block;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Previsão do Tempo</h1>
+
+  <input type="text" id="cidade" placeholder="Digite a cidade">
+  <button onclick="buscarTempo()">Buscar</button>
+
+  <div id="resultado"></div>
+
+  <script>
+    async function buscarTempo() {
+      const cidade = document.getElementById("cidade").value.trim();
+      const resultado = document.getElementById("resultado");
+
+      const apiKey = "e80c50af841f866704746587b6333fc8";
+
+      if (cidade === "") {
+        resultado.innerHTML = "Digite uma cidade";
+        return;
+      }
+
+      resultado.innerHTML = "Carregando...";
+
+      const url = https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(cidade)}&appid=${apiKey}&units=metric&lang=pt_br;
+
+      try {
+        const resposta = await fetch(url);
+        const dados = await resposta.json();
+
+        if (dados.cod === 401) {
+          resultado.innerHTML = "API não ativada";
+          return;
+        }
+
+        if (dados.cod === "404" || dados.cod === 404) {
+          resultado.innerHTML = "Cidade não encontrada";
+          return;
+        }
+
+        resultado.innerHTML = `
+          <div class="card">
+            <h2>${dados.name}</h2>
+            <p>Temperatura: ${dados.main.temp}°C</p>
+            <p>Clima: ${dados.weather[0].description}</p>
+            <p>Umidade: ${dados.main.humidity}%</p>
+          </div>
+        `;
+
+      } catch (erro) {
+        resultado.innerHTML = "Erro ao buscar dados";
+        console.error(erro);
+      }
+    }
+  </script>
+
+</body>
+</html>
